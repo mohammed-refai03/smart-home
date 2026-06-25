@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stackly | Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        :root {
+            --primary: #000000;
+            --secondary: #333333;
+            --accent: #000000;
+            --bg-light: #F7F7F9;
+            --bg-white: #FFFFFF;
+            --text-main: #111111;
+            --text-muted: #666666;
+            --border-color: #EAEAEA;
+            --border-radius: 16px;
+            --border-radius-lg: 24px;
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            --shadow-sm: 0 4px 12px rgba(0,0,0,0.03);
+            --shadow-md: 0 10px 30px rgba(0,0,0,0.06);
+            --shadow-lg: 0 20px 50px rgba(0,0,0,0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        html, body { height: 100%; }
+        body { background-color: var(--bg-light); color: var(--text-main); display: flex; min-height: 100vh; overflow: hidden; }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px; background-color: var(--bg-white); border-right: 1px solid var(--border-color);
+            padding: 24px 16px; display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100;
+        }
+        .brand { font-size: 1.1rem; font-weight: 700; color: #E76F51; text-decoration: none; display: flex; align-items: center; gap: 8px; margin-bottom: 28px; padding-left: 8px; }
+        .nav-menu { list-style: none; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+        .nav-item a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; color: var(--text-muted); text-decoration: none; font-weight: 500; border-radius: 10px; transition: var(--transition); cursor: pointer; font-size: 0.875rem; }
+        .nav-item a i { font-size: 1.1rem; transition: transform 0.3s ease; flex-shrink: 0; }
+        .nav-item a:hover { background-color: var(--bg-light); color: #2A9D8F; }
+        .nav-item.active a { background-color: #EEF7F6; color: #2A9D8F; font-weight: 600; border-radius: 0 10px 10px 0; border-left: 3px solid #2A9D8F; padding-left: 9px; }
+        
+        .nav-footer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 10px; }
+        .user-profile-sidebar { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; }
+        .user-profile-sidebar .avatar { width: 34px; height: 34px; border-radius: 50%; background: transparent; color: #2A9D8F; border: 2px solid #2A9D8F; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.85rem; flex-shrink: 0; }
+        .user-profile-sidebar .user-info { display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+        .user-profile-sidebar .user-role { font-size: 0.8rem; font-weight: 600; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-profile-sidebar .user-email { font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        
+        .logout-btn { display: flex; align-items: center; gap: 8px; color: #E76F51; font-weight: 600; font-size: 0.8rem; text-decoration: none; padding: 8px 10px; transition: var(--transition); border-radius: 8px; }
+        .logout-btn:hover { background: #FFF3E0; }
+
+        /* Main Content */
+        .main-content { flex: 1; margin-left: 250px; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; border-bottom: 1px solid var(--border-color); background: var(--bg-white); position: sticky; top: 0; z-index: 50; flex-shrink: 0; }
+        .header-title h1 { font-size: 1.1rem; font-weight: 700; color: #111; letter-spacing: -0.01em; }
+        .header-title p { display: none; }
+        
+        .user-profile-top { display: flex; align-items: center; gap: 10px; }
+        .user-profile-top .user-info { display: flex; flex-direction: column; text-align: right; }
+        .user-profile-top .user-role { font-size: 0.8rem; font-weight: 600; color: #111; }
+        .user-profile-top .user-email { font-size: 0.7rem; color: var(--text-muted); }
+        .user-profile-top .avatar { width: 34px; height: 34px; border-radius: 50%; background: transparent; color: #2A9D8F; border: 2px solid #2A9D8F; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.85rem; }
+
+        .tab-wrapper { padding: 20px 24px; flex: 1; }
+        .dashboard-tab { display: none; }
+        .dashboard-tab.active { display: block; }
+
+        /* Grids */
+        .dashboard-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+        .main-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+        .full-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+        /* Cards & Hover Effects */
+        .card { background: var(--bg-white); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow-sm); transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: #2A9D8F; transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease; }
+        .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .card:hover::before { transform: scaleX(1); }
+
+        .stat-card { display: flex; flex-direction: column; gap: 6px; }
+        .stat-header { display: flex; justify-content: space-between; align-items: center; color: var(--text-muted); font-size: 0.75rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+        .stat-header i { font-size: 1.1rem; color: #2A9D8F; background: #EEF7F6; padding: 6px; border-radius: 8px; transition: var(--transition); }
+        .card:hover .stat-header i { background: #2A9D8F; color: white; }
+        .stat-value { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; display: flex; align-items: baseline; gap: 4px; color: #111; }
+        .card-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; color: #111; }
+
+        /* Tables */
+        .data-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .data-table th { font-weight: 600; color: var(--text-muted); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.06em; padding: 0 12px 8px 12px; }
+        .data-table td { padding: 11px 12px; font-size: 0.875rem; border-bottom: 1px solid var(--border-color); transition: var(--transition); }
+        .data-table tbody tr { transition: background 0.2s ease; cursor: pointer; }
+        .data-table tbody tr:hover { background: var(--bg-light); }
+        .data-table tbody tr:last-child td { border-bottom: none; }
+
+        .status-badge { padding: 3px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+        .status-online { background: #E8F5E9; color: #2E7D32; }
+        .status-offline { background: #FFEBEE; color: #C62828; }
+        .status-warning { background: #FFF3E0; color: #EF6C00; }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(46, 125, 50, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(46, 125, 50, 0); }
+        }
+
+        /* Activity List */
+        .activity-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+        .activity-item { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 8px; background: var(--bg-light); border: 1px solid var(--border-color); transition: var(--transition); }
+        .activity-item:hover { background: var(--bg-white); box-shadow: var(--shadow-sm); }
+        .activity-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--bg-white); display: flex; align-items: center; justify-content: center; color: #2A9D8F; font-size: 1rem; transition: var(--transition); flex-shrink: 0; border: 1px solid var(--border-color); }
+        .activity-item:hover .activity-icon { background: #2A9D8F; color: white; border-color: #2A9D8F; }
+        .activity-details h4 { font-size: 0.82rem; font-weight: 600; margin-bottom: 1px; }
+        .activity-details p { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* Buttons */
+        .btn { padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: 0.82rem; cursor: pointer; transition: var(--transition); border: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; }
+        .btn-primary { background: #111; color: white; }
+        .btn-primary:hover { background: #333; transform: translateY(-1px); }
+        .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+        .btn-outline:hover { border-color: #2A9D8F; color: #2A9D8F; }
+
+        .chart-container { position: relative; height: 240px; width: 100%; margin-top: 8px; }
+            /* Mobile Sidebar CSS */
+        .mobile-toggle { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #111; margin-right: 16px; }
+        @media (max-width: 992px) {
+            .sidebar { transform: translateX(-100%); transition: transform 0.3s ease; }
+            .sidebar.open { transform: translateX(0); box-shadow: 4px 0 15px rgba(0,0,0,0.1); }
+            .main-content { margin-left: 0; }
+            .mobile-toggle { display: block; }
+            .header { justify-content: flex-start; }
+            .header-title { flex: 1; }
+        }
+                    /* Dashboard Mobile Adjustments */
+        @media (max-width: 992px) {
+            .top-grid, .bottom-grid, .scene-grid, .gadget-list, .gadget-grid, .dashboard-grid, .stats-grid, .charts-grid, .devices-grid, .metrics-grid, .activity-grid, .main-grid {
+                grid-template-columns: 1fr !important;
+            }
+            .header { padding: 14px 20px; display: flex; align-items: center; }
+            .mobile-toggle { margin-right: 12px; font-size: 1.5rem; }
+            .header-title { flex: 1; }
+            .header-title h1 { font-size: 1.2rem; }
+            .user-profile .user-info { display: none !important; }
+            .section-title { font-size: 1.25rem; }
+        }</style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <a href="index.html" class="brand">
+            <img src="assets/images/logo.webp" alt="Stackly" style="height: 32px; width: auto;"> Admin
+        </a>
+        
+        <ul class="nav-menu">
+            <li class="nav-item active" data-tab="tab-overview">
+                <a><i class="ph ph-squares-four"></i> Dashboard</a>
+            </li>
+            <li class="nav-item" data-tab="tab-analytics">
+                <a><i class="ph ph-chart-bar"></i> Analytics</a>
+            </li>
+            <li class="nav-item" data-tab="tab-devices">
+                <a><i class="ph ph-devices"></i> Smart Devices</a>
+            </li>
+            <li class="nav-item" data-tab="tab-users">
+                <a><i class="ph ph-users"></i> Users</a>
+            </li>
+            <li class="nav-item" data-tab="tab-automations">
+                <a><i class="ph ph-lightning"></i> Automations</a>
+            </li>
+        </ul>
+
+        <div class="nav-footer">
+            <div class="user-profile-sidebar">
+                <div class="avatar" id="sidebar-avatar-initial">A</div>
+                <div class="user-info">
+                    <span class="user-role" id="sidebar-role">System Administrator</span>
+                    <span class="user-email" id="sidebar-email">admin@Stackly.org</span>
+                </div>
+            </div>
+            <a href="login.html" id="logout-btn" class="logout-btn">
+                <i class="ph ph-sign-out"></i> Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="header">
+            <button class="mobile-toggle"><i class="ph ph-list"></i></button><div class="header-title">
+                <h1 id="page-title">Overview Dashboard</h1>
+                <p id="page-subtitle">System performance and metrics.</p>
+            </div>
+            
+            <div class="user-profile-top">
+                <div class="user-info">
+                    <span class="user-role" id="top-role">System Administrator</span>
+                    <span class="user-email" id="top-email">admin@Stackly.org</span>
+                </div>
+                <div class="avatar" id="top-avatar-initial">A</div>
+            </div>
+        </header>
+
+        <div class="tab-wrapper">
+        <!-- TAB: Overview -->
+        <div id="tab-overview" class="dashboard-tab active">
+            <div class="dashboard-grid">
+                <div class="card stat-card gs-reveal">
+                    <div class="stat-header"><span>Total Users</span><i class="ph ph-users"></i></div>
+                    <div class="stat-value"><span class="counter" data-target="1248">0</span></div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);"><span style="color: #2E7D32; font-weight:600;">+12%</span> this month</p>
+                </div>
+                <div class="card stat-card gs-reveal">
+                    <div class="stat-header"><span>Active Devices</span><i class="ph ph-devices"></i></div>
+                    <div class="stat-value"><span class="counter" data-target="5432">0</span></div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);"><span style="color: #2E7D32; font-weight:600;">98.5%</span> uptime</p>
+                </div>
+                <div class="card stat-card gs-reveal">
+                    <div class="stat-header"><span>Automations</span><i class="ph ph-lightning"></i></div>
+                    <div class="stat-value"><span class="counter" data-target="8914">0</span></div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Executing daily</p>
+                </div>
+                <div class="card stat-card gs-reveal">
+                    <div class="stat-header"><span>Energy Saved</span><i class="ph ph-leaf"></i></div>
+                    <div class="stat-value"><span class="counter" data-target="42">0</span><span style="font-size: 1.2rem; color: var(--text-muted);">MWh</span></div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);"><span style="color: #2E7D32; font-weight:600;">+18%</span> efficiency</p>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <div class="card gs-reveal" style="display:flex; flex-direction:column;">
+                    <div class="card-title">Live Server Latency <span style="font-size: 0.8rem; background: #E8F5E9; color: #2E7D32; padding: 2px 8px; border-radius: 12px; font-weight: bold;"><span style="display:inline-block; width:8px; height:8px; background:#2E7D32; border-radius:50%; margin-right:4px; animation: pulse 1.5s infinite;"></span>LIVE</span></div>
+                    <div class="chart-container" style="flex:1;">
+                        <canvas id="miniServerChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card gs-reveal" style="background: #111; color: #0F0; font-family: monospace; height: 350px; display: flex; flex-direction: column;">
+                    <div class="card-title" style="color: #FFF; border-bottom: 1px solid #333; padding-bottom: 15px; margin-bottom: 10px;">System Terminal Output</div>
+                    <div id="terminal-output" style="flex: 1; overflow-y: hidden; font-size: 0.85rem; line-height: 1.6; display: flex; flex-direction: column; justify-content: flex-end;">
+                        <!-- JS injected logs -->
+                        <div style="color: #666;">> System monitoring initialized...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: Analytics -->
+        <div id="tab-analytics" class="dashboard-tab">
+            <div class="dashboard-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <!-- Radial Progress Meters -->
+                <div class="card gs-reveal" style="display:flex; flex-direction:column; align-items:center; text-align:center;">
+                    <div style="font-weight:600; color:var(--text-muted); margin-bottom:15px; text-transform:uppercase; font-size:0.85rem;">CPU Usage</div>
+                    <div style="width: 120px; height: 120px; border-radius: 50%; background: conic-gradient(var(--primary) 78%, #eee 0); display: flex; align-items: center; justify-content: center; position: relative;">
+                        <div style="width: 100px; height: 100px; border-radius: 50%; background: var(--bg-white); display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                            <span style="font-size:1.8rem; font-weight:700; line-height:1;" id="cpu-val">78%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card gs-reveal" style="display:flex; flex-direction:column; align-items:center; text-align:center;">
+                    <div style="font-weight:600; color:var(--text-muted); margin-bottom:15px; text-transform:uppercase; font-size:0.85rem;">RAM Allocation</div>
+                    <div style="width: 120px; height: 120px; border-radius: 50%; background: conic-gradient(#2E7D32 62%, #eee 0); display: flex; align-items: center; justify-content: center; position: relative;">
+                        <div style="width: 100px; height: 100px; border-radius: 50%; background: var(--bg-white); display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                            <span style="font-size:1.8rem; font-weight:700; line-height:1;" id="ram-val">62%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card gs-reveal" style="display:flex; flex-direction:column; align-items:center; text-align:center;">
+                    <div style="font-weight:600; color:var(--text-muted); margin-bottom:15px; text-transform:uppercase; font-size:0.85rem;">Cloud Storage</div>
+                    <div style="width: 120px; height: 120px; border-radius: 50%; background: conic-gradient(#EF6C00 91%, #eee 0); display: flex; align-items: center; justify-content: center; position: relative;">
+                        <div style="width: 100px; height: 100px; border-radius: 50%; background: var(--bg-white); display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                            <span style="font-size:1.8rem; font-weight:700; line-height:1;" id="storage-val">91%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="main-grid">
+                <div class="card gs-reveal">
+                    <div class="card-title">Live Network Traffic <span style="font-size: 0.8rem; background: #E8F5E9; color: #2E7D32; padding: 2px 8px; border-radius: 12px; font-weight: bold;"><span style="display:inline-block; width:8px; height:8px; background:#2E7D32; border-radius:50%; margin-right:4px; animation: pulse 1.5s infinite;"></span>LIVE</span></div>
+                    <div class="chart-container"><canvas id="energyChart"></canvas></div>
+                </div>
+                <div class="card gs-reveal">
+                    <div class="card-title">Active Users Growth</div>
+                    <div class="chart-container"><canvas id="usersChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: Devices -->
+        <div id="tab-devices" class="dashboard-tab">
+            <div class="dashboard-grid">
+                <div class="card stat-card gs-reveal" style="grid-column: span 3; flex-direction: row; align-items:center; justify-content: space-around;">
+                    <div style="text-align:center;">
+                        <h3 style="font-size:2rem; font-weight:600; color:#2E7D32;">5,210</h3>
+                        <p style="color:var(--text-muted); font-size:0.85rem; text-transform:uppercase;">Online</p>
+                    </div>
+                    <div style="height:50px; width:1px; background:var(--border-color);"></div>
+                    <div style="text-align:center;">
+                        <h3 style="font-size:2rem; font-weight:600; color:#EF6C00;">180</h3>
+                        <p style="color:var(--text-muted); font-size:0.85rem; text-transform:uppercase;">Updating</p>
+                    </div>
+                    <div style="height:50px; width:1px; background:var(--border-color);"></div>
+                    <div style="text-align:center;">
+                        <h3 style="font-size:2rem; font-weight:600; color:#C62828;">42</h3>
+                        <p style="color:var(--text-muted); font-size:0.85rem; text-transform:uppercase;">Offline</p>
+                    </div>
+                </div>
+                <div class="card gs-reveal" style="display:flex; justify-content:center; align-items:center;">
+                    <button class="btn btn-primary" style="width:100%;"><i class="ph ph-plus"></i> Add Device</button>
+                </div>
+            </div>
+            <div class="full-grid">
+                <div class="card gs-reveal">
+                    <div class="card-title">Active Network Hardware</div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Device Name</th>
+                                <th>Category</th>
+                                <th>Location Hub</th>
+                                <th>Firmware</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><i class="ph ph-lightbulb" style="margin-right: 8px; color:var(--primary);"></i> Sector 1 Lights</td>
+                                <td>Lighting</td>
+                                <td>HQ Building A</td>
+                                <td>v1.4.2</td>
+                                <td><span class="status-badge status-online">Online</span></td>
+                            </tr>
+                            <tr>
+                                <td><i class="ph ph-thermometer" style="margin-right: 8px; color:var(--primary);"></i> Main HVAC</td>
+                                <td>Climate</td>
+                                <td>HQ Building B</td>
+                                <td>v2.0.1</td>
+                                <td><span class="status-badge status-online">Online</span></td>
+                            </tr>
+                            <tr>
+                                <td><i class="ph ph-lock-key" style="margin-right: 8px; color:var(--primary);"></i> North Gate Security</td>
+                                <td>Security</td>
+                                <td>Perimeter</td>
+                                <td>v3.1.0</td>
+                                <td><span class="status-badge status-offline">Offline</span></td>
+                            </tr>
+                            <tr>
+                                <td><i class="ph ph-speaker-hifi" style="margin-right: 8px; color:var(--primary);"></i> Lobby Audio Panel</td>
+                                <td>Media</td>
+                                <td>HQ Building A</td>
+                                <td>v1.1.8</td>
+                                <td><span class="status-badge status-warning">Updating</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: Users -->
+        <div id="tab-users" class="dashboard-tab">
+            <div class="full-grid">
+                <div class="card gs-reveal">
+                    <div class="card-title">
+                        Registered Residents
+                        <button class="btn btn-primary"><i class="ph ph-user-plus"></i> Add User</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Full Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: Automations -->
+        <div id="tab-automations" class="dashboard-tab">
+            <div class="dashboard-grid">
+                <div class="card stat-card gs-reveal">
+                    <div class="stat-header"><span>Triggered Today</span><i class="ph ph-lightning"></i></div>
+                    <div class="stat-value">12,450</div>
+                </div>
+            </div>
+            <div class="full-grid">
+                <div class="card gs-reveal">
+                    <div class="card-title">Active Global Routines</div>
+                    <ul class="activity-list">
+                        <li class="activity-item">
+                            <div class="activity-icon"><i class="ph ph-sun"></i></div>
+                            <div class="activity-details"><h4>Morning Wakeup Sequence</h4><p>Triggers at 6:00 AM. Fades lights, adjusts HVAC.</p></div>
+                            <span class="status-badge status-online" style="margin-left:auto;">Active</span>
+                        </li>
+                        <li class="activity-item">
+                            <div class="activity-icon"><i class="ph ph-lock-key"></i></div>
+                            <div class="activity-details"><h4>Nightly Lockdown</h4><p>Triggers at 11:00 PM. Locks all perimeter doors.</p></div>
+                            <span class="status-badge status-online" style="margin-left:auto;">Active</span>
+                        </li>
+                        <li class="activity-item">
+                            <div class="activity-icon" style="background:#FFF3E0; color:#EF6C00;"><i class="ph ph-thermometer"></i></div>
+                            <div class="activity-details"><h4>Eco Climate Mode</h4><p>Triggers when buildings are empty to save power.</p></div>
+                            <span class="status-badge status-warning" style="margin-left:auto;">Paused</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: Settings -->
+        <div id="tab-settings" class="dashboard-tab">
+            <div class="full-grid">
+                <div class="card gs-reveal">
+                    <div class="card-title">Platform Configuration</div>
+                    <p style="color:var(--text-muted); margin-bottom:20px;">Manage system-wide administrative settings.</p>
+                    <div style="display:flex; flex-direction:column; gap:15px; max-width: 400px;">
+                        <button class="btn btn-outline" style="justify-content:flex-start;"><i class="ph ph-palette"></i> Theme Preferences</button>
+                        <button class="btn btn-outline" style="justify-content:flex-start;"><i class="ph ph-shield"></i> Security & 2FA</button>
+                        <button class="btn btn-outline" style="justify-content:flex-start;"><i class="ph ph-database"></i> Database Backups</button>
+                        <button class="btn btn-outline" style="justify-content:flex-start; color:#C62828; border-color:#FFEBEE; background:#FFEBEE;"><i class="ph ph-warning"></i> Factory Reset System</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Authentication
+            const currentUser = JSON.parse(localStorage.getItem('Stackly_current_user'));
+            if (!currentUser || currentUser.role !== 'admin') {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('sidebar-email').textContent = currentUser.email;
+            document.getElementById('top-email').textContent = currentUser.email;
+            document.getElementById('sidebar-role').textContent = 'Admin Member';
+            document.getElementById('top-role').textContent = 'Admin Member';
+            
+            const init = currentUser.fullname.charAt(0).toUpperCase();
+            document.getElementById('sidebar-avatar-initial').textContent = init;
+            document.getElementById('top-avatar-initial').textContent = init;
+
+            document.getElementById('logout-btn').addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.removeItem('Stackly_current_user');
+                window.location.href = 'login.html';
+            });
+
+            // Populate Users Table
+            const users = JSON.parse(localStorage.getItem('Stackly_users')) || [];
+            const usersTableBody = document.getElementById('users-table-body');
+            users.forEach(user => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${user.fullname}</strong></td>
+                    <td>${user.email}</td>
+                    <td>${user.role === 'admin' ? '<span style="color:var(--primary);font-weight:600;">Admin</span>' : 'Resident'}</td>
+                    <td><span class="status-badge status-online">Active</span></td>
+                    <td><button class="btn btn-outline" style="padding: 5px 10px; font-size:0.8rem;">Edit</button></td>
+                `;
+                usersTableBody.appendChild(tr);
+            });
+
+            // GSAP Animations Function
+            function animateContent(tabElement) {
+                // 1. Text Asymmetrical Reveal
+                const textElements = tabElement.querySelectorAll("h1, h2, h3, h4, p, label");
+                if (textElements.length > 0) {
+                    gsap.fromTo(textElements, 
+                        { x: (i) => i % 2 === 0 ? 50 : -50, opacity: 0 },
+                        { x: 0, opacity: 1, duration: 1, stagger: 0.05, ease: "power2.out" }
+                    );
+                }
+
+                // 2. Card 3D Stagger Reveal (From Services)
+                const cards = tabElement.querySelectorAll(".gs-reveal, .stat-card, .card");
+                if (cards.length > 0) {
+                    gsap.set(cards, { transformPerspective: 1000 });
+                    gsap.fromTo(cards, 
+                        { y: 80, rotationX: -45, opacity: 0 },
+                        { y: 0, rotationX: 0, opacity: 1, duration: 1.2, stagger: 0.1, ease: "back.out(1.5)" }
+                    );
+                }
+
+                // Animate counters
+                const counters = tabElement.querySelectorAll('.counter');
+                counters.forEach(counter => {
+                    const target = parseInt(counter.getAttribute('data-target'));
+                    gsap.fromTo(counter, 
+                        { innerHTML: 0 }, 
+                        { innerHTML: target, duration: 1.5, ease: "power2.out", snap: { innerHTML: 1 }, onUpdate: function() {
+                            counter.innerHTML = Math.round(this.targets()[0].innerHTML).toLocaleString();
+                        }}
+                    );
+                });
+            }
+
+            // Tab Logic
+            const navItems = document.querySelectorAll('.nav-item[data-tab]');
+            const tabs = document.querySelectorAll('.dashboard-tab');
+            const pageTitle = document.getElementById('page-title');
+            const pageSubtitle = document.getElementById('page-subtitle');
+
+            const titles = {
+                'tab-overview': { title: 'Overview', subtitle: 'System performance and metrics.' },
+                'tab-analytics': { title: 'Analytics', subtitle: 'Real-time data visualization.' },
+                'tab-devices': { title: 'Smart Devices', subtitle: 'Global network hardware directory.' },
+                'tab-users': { title: 'Users', subtitle: 'Resident and administrative access.' },
+                'tab-automations': { title: 'Automations', subtitle: 'Global smart routines and triggers.' },
+                'tab-settings': { title: 'Settings', subtitle: 'System configurations.' }
+            };
+
+            let chartsRendered = false;
+
+            function switchTab(targetId) {
+                document.querySelector('.main-content').scrollTop = 0;
+                // Update nav items
+                navItems.forEach(nav => nav.classList.remove('active'));
+                const activeNav = document.querySelector(`.nav-item[data-tab="${targetId}"]`);
+                if(activeNav) activeNav.classList.add('active');
+
+                // Switch tabs
+                tabs.forEach(tab => tab.classList.remove('active'));
+                const targetTab = document.getElementById(targetId);
+                targetTab.classList.add('active');
+
+                // Header text update with animation
+                gsap.to([pageTitle, pageSubtitle], { opacity: 0, y: -10, duration: 0.2, onComplete: () => {
+                    pageTitle.textContent = titles[targetId].title;
+                    pageSubtitle.textContent = titles[targetId].subtitle;
+                    gsap.to([pageTitle, pageSubtitle], { opacity: 1, y: 0, duration: 0.4 });
+                }});
+
+                // Trigger GSAP entrance
+                animateContent(targetTab);
+
+                // Init charts if needed
+                if (targetId === 'tab-overview' && !document.getElementById('miniServerChart').classList.contains('rendered')) {
+                    renderMiniChart();
+                }
+                if (targetId === 'tab-analytics' && !chartsRendered) {
+                    renderCharts();
+                    chartsRendered = true;
+                }
+            }
+
+            // Initial Animation
+            animateContent(document.getElementById('tab-overview'));
+            renderMiniChart();
+
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    if(!item.classList.contains('active')) {
+                        switchTab(item.getAttribute('data-tab'));
+                    }
+                });
+            });
+
+            // Charts
+            function renderMiniChart() {
+                document.getElementById('miniServerChart').classList.add('rendered');
+                const ctx = document.getElementById('miniServerChart').getContext('2d');
+                window.miniServerChartObj = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['10m', '8m', '6m', '4m', '2m', 'Now'],
+                        datasets: [{
+                            label: 'Server Load (%)',
+                            data: [35, 42, 38, 55, 45, 40],
+                            borderColor: '#000', backgroundColor: 'rgba(0,0,0,0.05)',
+                            fill: true, tension: 0.4, borderWidth: 2
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { display: false, min: 0, max: 100 } } }
+                });
+            }
+
+            function renderCharts() {
+                const ctxEnergy = document.getElementById('energyChart').getContext('2d');
+                window.energyChartObj = new Chart(ctxEnergy, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        datasets: [{ label: 'Energy (MWh)', data: [42, 45, 38, 48, 52, 40, 42.5], borderColor: '#000', backgroundColor: 'rgba(0,0,0,0.05)', borderWidth: 3, tension: 0.4, fill: true }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { borderDash: [5, 5] }, x: { grid: { display: false } } } }
+                });
+
+                const ctxUsers = document.getElementById('usersChart').getContext('2d');
+                window.usersChart = new Chart(ctxUsers, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                        datasets: [{ label: 'New Signups', data: [120, 150, 110, 180], backgroundColor: '#111', borderRadius: 8 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { borderDash: [5, 5] }, x: { grid: { display: false } } } }
+                });
+            }
+
+            // Real-Time System Terminal Simulation
+            const terminal = document.getElementById('terminal-output');
+            const termMessages = [
+                "[INFO] Global packet routing optimized.",
+                "[WARN] High latency detected on EU-Central.",
+                "[SEC] Firewalled DDoS attempt from 192.168.1.104",
+                "[INFO] Database synced. 42ms ping.",
+                "[OK] Automation 'Morning' successfully compiled.",
+                "[WARN] Device 'Main Gate' battery at 15%.",
+                "[INFO] Resident 'John Doe' requested access.",
+                "[SEC] SSL Handshake successful for Node-X."
+            ];
+
+            if (terminal) {
+                setInterval(() => {
+                    const msg = document.createElement('div');
+                    msg.style.marginTop = '4px';
+                    msg.textContent = `> ${new Date().toLocaleTimeString()} - ${termMessages[Math.floor(Math.random() * termMessages.length)]}`;
+                    terminal.appendChild(msg);
+                    
+                    // Keep only last 10 messages
+                    if(terminal.children.length > 12) {
+                        terminal.removeChild(terminal.firstChild);
+                    }
+                }, 2500);
+            }
+
+            // Real-time Chart Data Simulation
+            setInterval(() => {
+                // Update Energy Chart
+                if (window.energyChartObj) {
+                    const data = window.energyChartObj.data.datasets[0].data;
+                    data.shift(); // remove first
+                    data.push(Math.floor(Math.random() * 20) + 35); // add new random
+                    window.energyChartObj.update();
+                }
+
+                // Update Mini Server Chart
+                if (window.miniServerChartObj) {
+                    const data2 = window.miniServerChartObj.data.datasets[0].data;
+                    data2.shift();
+                    data2.push(Math.floor(Math.random() * 30) + 30);
+                    window.miniServerChartObj.update();
+                }
+
+                // Randomly update radial gauges
+                const cpuVal = document.getElementById('cpu-val');
+                const ramVal = document.getElementById('ram-val');
+                if(cpuVal && ramVal) {
+                    const newCpu = Math.floor(Math.random() * 20) + 70;
+                    const newRam = Math.floor(Math.random() * 10) + 60;
+                    cpuVal.textContent = newCpu + '%';
+                    ramVal.textContent = newRam + '%';
+                    
+                    cpuVal.parentElement.parentElement.style.background = `conic-gradient(var(--primary) ${newCpu}%, #eee 0)`;
+                    ramVal.parentElement.parentElement.style.background = `conic-gradient(#2E7D32 ${newRam}%, #eee 0)`;
+                }
+            }, 3000);
+        });
+        // Mobile Sidebar Toggle
+    const mobileToggle = document.querySelector('.mobile-toggle');
+    const sidebar = document.querySelector('.sidebar');
+    if (mobileToggle && sidebar) {
+        mobileToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+        
+                // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 992 && !sidebar.contains(e.target) && !mobileToggle.contains(e.target) && sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+            }
+        });
+        
+        // Close sidebar when clicking a navigation link on mobile
+        const navLinks = sidebar.querySelectorAll('.nav-item a');
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 992 && sidebar.classList.contains('open')) {
+                    sidebar.classList.remove('open');
+                }
+            });
+        });}
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
