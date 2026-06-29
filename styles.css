@@ -1793,3 +1793,7 @@ textarea.form-control {
     }
 }
 
+
+/* Hide default Edge password reveal icon */
+input::-ms-reveal, input::-ms-clear { display: none; }
+
