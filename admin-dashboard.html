@@ -84,10 +84,10 @@
         .stat-header i { font-size: 1.1rem; color: #2A9D8F; background: #EEF7F6; padding: 6px; border-radius: 8px; transition: var(--transition); }
         .card:hover .stat-header i { background: #2A9D8F; color: white; }
         .stat-value { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; display: flex; align-items: baseline; gap: 4px; color: #111; }
-        .card-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; color: #111; }
+        .card-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; color: #111; flex-wrap: wrap; gap: 10px; }
 
         /* Tables */
-        .data-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .data-table { width: 100%; border-collapse: collapse; text-align: left; } @media (max-width: 992px) { .data-table { display: block; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; } }
         .data-table th { font-weight: 600; color: var(--text-muted); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.06em; padding: 0 12px 8px 12px; }
         .data-table td { padding: 11px 12px; font-size: 0.875rem; border-bottom: 1px solid var(--border-color); transition: var(--transition); }
         .data-table tbody tr { transition: background 0.2s ease; cursor: pointer; }
@@ -141,7 +141,7 @@
             .mobile-toggle { margin-right: 12px; font-size: 1.5rem; }
             .header-title { flex: 1; }
             .header-title h1 { font-size: 1.2rem; }
-            .user-profile .user-info { display: none !important; }
+            .user-profile-top .user-info { display: none !important; }
             .section-title { font-size: 1.25rem; }
         }</style>
 </head>
@@ -150,7 +150,7 @@
     <!-- Sidebar -->
     <aside class="sidebar">
         <a href="index.html" class="brand">
-            <img src="assets/images/logo.webp" alt="Stackly" style="height: 32px; width: auto;"> Admin
+            <img src="assets/images/logo.webp" alt="Stackly" style="height: 32px; width: auto;"> 
         </a>
         
         <ul class="nav-menu">
@@ -364,7 +364,7 @@
                 <div class="card gs-reveal">
                     <div class="card-title">
                         Registered Residents
-                        <button class="btn btn-primary"><i class="ph ph-user-plus"></i> Add User</button>
+                        <button class="btn btn-primary" onclick="window.location.href='404.html'"><i class="ph ph-user-plus"></i> Add User</button>
                     </div>
                     <table class="data-table">
                         <thead>
@@ -459,7 +459,16 @@
             });
 
             // Populate Users Table
-            const users = JSON.parse(localStorage.getItem('Stackly_users')) || [];
+            let users = JSON.parse(localStorage.getItem('Stackly_users')) || [];
+            if (users.length === 0) {
+                users = [
+                    { fullname: 'John Doe', email: 'john@example.com', role: 'admin' },
+                    { fullname: 'Jane Smith', email: 'jane@example.com', role: 'resident' },
+                    { fullname: 'Alice Johnson', email: 'alice@example.com', role: 'resident' },
+                    { fullname: 'Bob Builder', email: 'bob@example.com', role: 'resident' },
+                    { fullname: 'Charlie Brown', email: 'charlie@example.com', role: 'resident' }
+                ];
+            }
             const usersTableBody = document.getElementById('users-table-body');
             users.forEach(user => {
                 const tr = document.createElement('tr');
@@ -468,7 +477,7 @@
                     <td>${user.email}</td>
                     <td>${user.role === 'admin' ? '<span style="color:var(--primary);font-weight:600;">Admin</span>' : 'Resident'}</td>
                     <td><span class="status-badge status-online">Active</span></td>
-                    <td><button class="btn btn-outline" style="padding: 5px 10px; font-size:0.8rem;">Edit</button></td>
+                    <td><button class="btn btn-outline" onclick="window.location.href='404.html'" style="padding: 5px 10px; font-size:0.8rem;">Edit</button></td>
                 `;
                 usersTableBody.appendChild(tr);
             });
@@ -695,6 +704,8 @@
     </script>
 </body>
 </html>
+
+
 
 
 

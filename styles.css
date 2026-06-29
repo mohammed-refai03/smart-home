@@ -1623,6 +1623,7 @@ body.menu-open {
 
 .navbar.menu-open .nav-links a { color: #000000 !important; }
 .navbar.menu-open .nav-links a:hover { color: var(--accent) !important; }
+.navbar.menu-open .nav-links a.active-link { color: var(--accent) !important; }
 
 
 /* Contact Page Layout */
@@ -1791,3 +1792,4 @@ textarea.form-control {
         transform: none !important; /* Disables any GSAP translation if it gets stuck, but we shouldn't do this globally */
     }
 }
+

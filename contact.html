@@ -256,7 +256,6 @@
 
             // 2. Diagonal Elastic Stagger for Info Cards
             gsap.from(".info-card", {
-                x: -50,
                 y: 50,
                 duration: 1.5,
                 stagger: 0.15,
@@ -317,7 +316,7 @@
 
             // 6. FAQ Cascade Reveal
             gsap.from(".faq-item", {
-                x: 50,
+                y: 50,
                 duration: 0.8,
                 stagger: 0.1,
                 ease: "power2.out",
@@ -326,27 +325,13 @@
                     start: "top 85%"
                 }
             });
-            // 7. Text Asymmetrical Reveal (From Services)
-            const textSections = document.querySelectorAll("section");
-            textSections.forEach((section, index) => {
-                const textElements = section.querySelectorAll(".label, h2, h3, p");
-                if (textElements.length > 0) {
-                    gsap.from(textElements, {
-                        x: index % 2 === 0 ? 50 : -50,
-                        duration: 1,
-                        stagger: 0.1,
-                        ease: "power2.out",
-                        scrollTrigger: {
-                            trigger: section,
-                            start: "top 75%"
-                        }
-                    });
-                }
-            });
         });
     </script>
 </body>
 </html>
+
+
+
 
 
 

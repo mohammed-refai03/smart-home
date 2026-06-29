@@ -37,6 +37,7 @@
             min-height: 100vh;
             display: flex;
             overflow-y: auto;
+            overflow-x: hidden;
         }
 
         .split-layout {
@@ -51,6 +52,7 @@
             background-color: var(--primary);
             position: relative;
             overflow-y: auto;
+            overflow-x: hidden;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -96,6 +98,7 @@
             padding: 48px 20px 20px 20px;
             perspective: 1000px;
             overflow-y: auto;
+            overflow-x: hidden;
             height: 100vh;
         }
 
@@ -261,12 +264,12 @@
 
         .password-toggle {
             position: absolute;
-            right: 13px;
-            top: 36px;
+            right: 16px;
+            bottom: 16px;
             color: var(--text-muted);
             cursor: pointer;
             transition: var(--transition);
-            font-size: 1rem;
+            font-size: 1.2rem; z-index: 10;
         }
 
         .password-toggle:hover {
@@ -671,6 +674,8 @@
     </script>
 </body>
 </html>
+
+
 
 
 
